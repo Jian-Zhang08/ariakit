@@ -197,8 +197,14 @@ export const useCompositeItem = createHook<TagName, CompositeItemOptions>(
         if (!state) return;
         if (!row?.ariaPosInSet) return;
         if (row.baseElement !== state.baseElement) return;
+        // Recompute the row id here instead of reading the `rowId` const that
+        // this same `useStoreStateObject` destructuring is still initializing.
+        // Selectors run synchronously while the object is being destructured, so
+        // referencing `rowId` throws `Cannot access 'rowId' before
+        // initialization`. (#6334)
+        const itemRowId = rowIdProp || (row.baseElement ? row.id : undefined);
         const itemsInRow = state.renderedItems.filter(
-          (item) => item.rowId === rowId,
+          (item) => item.rowId === itemRowId,
         );
         return (
           row.ariaPosInSet + itemsInRow.findIndex((item) => item.id === id)
